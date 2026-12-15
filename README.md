@@ -18,6 +18,10 @@ Double-tap reset on **one device at a time**. Read `INFO_UF2.TXT` on the USB dri
 
 **Do not swap images.** Both halves build against `nice_nano_v2`, but the left uses a custom no-SoftDevice overlay and UF2 ID `0x239a00b3`; the right uses the stock target. The dongle's bootloader banner mentions S140, but its actual application starts at `0x1000`. Do not infer the application offset from the chip or banner alone. If your controllers or offsets differ, adapt the build before flashing. In particular two stock v2 halves need a stock left build, not this left UF2. Each settings partition is 32 KiB. Changing its address hides existing settings; it does not migrate or erase them.
 
+## [Battery status in the terminal](BATTERY.md)
+
+Run `lily58-battery` for independent left and right percentages. Use all three current builds; v1.0.0 predates this feature. [Linux installation and troubleshooting](BATTERY.md).
+
 ## Install and test
 
 1. Download the matching release or build locally. Run `sha256sum -c SHA256SUMS` inside the extracted directory.
@@ -59,7 +63,7 @@ Use Linux with Git and rootless Podman (or Docker). Clone this repo and run `./b
 
 - [ZMK v0.3.0](https://github.com/zmkfirmware/zmk/releases/tag/v0.3.0), commit `edf5c0814fd3ea202e43aad2d68fd32e882a518c`, **not** rolling `main`. [Build script](firmware.sh) pins Zephyr and checks NVS, Bluetooth settings, Studio USB and two peripheral slots. The container is pinned by digest in [build.sh](build.sh).
 - [Dongle overlay](config/sofle58.overlay) uses the upstream Lily58 matrix transform and physical layout with an empty mock scanner. [Dongle settings](config/studio.conf) enable USB, split BLE central, flash-backed settings and Studio. [Left overlay](config/left-pair.overlay) overrides partitions for this particular controller.
-- Battery reporting and external power control are disabled on both halves; no OLED or RGB setup is included. Left USB logging is enabled for troubleshooting and may expose key events: keep logs private. Remove `-DSNIPPET=zmk-usb-logging` from the left build if not needed. Optional ZMK features are not all enabled or editable in Studio.
+- Both halves report battery levels; external power control is disabled; no OLED or RGB setup is included. Left USB logging is enabled for troubleshooting and may expose key events: keep logs private. Remove `-DSNIPPET=zmk-usb-logging` from the left build if not needed. Optional ZMK features are not all enabled or editable in Studio.
 
 ## Troubleshooting
 

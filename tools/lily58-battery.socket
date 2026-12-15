@@ -1,0 +1,10 @@
+[Unit]
+Description=Lily58 battery readout
+[Socket]
+ListenStream=/run/lily58-battery.sock
+SocketUser=@USER@
+SocketMode=0600
+Accept=yes
+RemoveOnStop=yes
+[Install]
+WantedBy=sockets.target
