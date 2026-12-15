@@ -6,12 +6,18 @@ from pathlib import Path
 
 
 def display(report):
-    if len(report) != 6 or report[:2] != b'\x58\x01':
+    if len(report) == 6 and report[:2] == bytes([0x58, 1]):
+        levels = {report[i]: (report[i+1], 0) for i in (2, 4)}
+    elif len(report) == 10 and report[:2] == bytes([0x58, 2]):
+        levels = {report[i]: (report[i+1], int.from_bytes(report[i+2:i+4], 'little'))
+                  for i in (2, 6)}
+    else:
         raise ValueError('Unexpected Lily58 report version')
-    levels = dict(zip(report[2::2], report[3::2]))
     for side, name in [(1, 'Left'), (2, 'Right')]:
-        level = levels.get(side, 255)
+        level, mv = levels.get(side, (255, 0))
         status = f'{level}%' if level <= 100 else 'waiting for battery reading'
+        if mv:
+            status = f'{status:5} {mv/1000:.3f} V'
         if side not in levels:
             status = 'press a key on this half to identify it'
         print(f'{name:5}  {status}')
@@ -24,9 +30,11 @@ def main():
             continue
         if b'\x06\x58\xff\x09\x01\xa1\x01\x85\x58' not in (device / 'report_descriptor').read_bytes():
             continue
-        report = bytearray([0x58, 0, 0, 0, 0, 0])
+        size = 10 if bytes([0x95, 9, 0xb1, 2, 0xc0]) in (device / 'report_descriptor').read_bytes() else 6
+        report = bytearray(size)
+        report[0] = 0x58
         with open('/dev/' + entry.name, 'rb', buffering=0) as hid:
-            n = fcntl.ioctl(hid, 0xc0064807, report)  # HIDIOCGFEATURE(6), Linux x86_64
+            n = fcntl.ioctl(hid, 0xc0004807 | (size << 16), report)  # HIDIOCGFEATURE(size), Linux x86_64
         display(report[:n])
         return
     sys.exit('Battery-enabled Lily58 USB dongle not found.')

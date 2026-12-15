@@ -28,3 +28,7 @@ sudo rm /etc/systemd/system/lily58-battery.socket /etc/systemd/system/lily58-bat
 sudo systemctl daemon-reload
 rm "$HOME/.local/bin/lily58-battery"
 ```
+
+## Experimental voltage branch (not yet flashed)
+
+Firmware and helper built locally; hardware validation pending. Report v2 is ten bytes: `58 02` (hex), then two records of side, percent, and little-endian uint16 millivolts (zero means unavailable). Same sampled VDDH value as the percentage calculation. Split position notifications retain the first 16 bytes and add 0x58, side, and little-endian mV. Install the updated helper first (accepts v1 too), then update dongle, right and left. Test typing, reconnection, Studio and battery readings off USB before merging. Voltage alone is not a capacity measurement.
