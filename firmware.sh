@@ -27,7 +27,7 @@ build() {
 peripheral=(-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_EXT_POWER=n -DCONFIG_ZMK_BATTERY_REPORTING=n)
 build left-no-sd nice_nano_v2 -DEXTRA_DTC_OVERLAY_FILE=/work/config/left-pair.overlay \
   '-DCONFIG_BUILD_OUTPUT_UF2_FAMILY_ID="0x239a00b3"' -DSNIPPET=zmk-usb-logging \
-  -DSHIELD=lily58_left "${peripheral[@]}"
+  -DSHIELD=lily58_left -DCONFIG_EC11=y -DCONFIG_EC11_TRIGGER_GLOBAL_THREAD=y "${peripheral[@]}"
 build right-s140 nice_nano_v2 -DSHIELD=lily58_right "${peripheral[@]}"
 build dongle-mdk nrf52840_mdk_usb_dongle -DSNIPPET=studio-rpc-usb-uart \
   -DDTC_OVERLAY_FILE=/work/config/sofle58.overlay -DKEYMAP_FILE=/work/config/sofle58.keymap \

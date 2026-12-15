@@ -37,6 +37,8 @@ Left:  Alt   GUI   Nav   Space      Right:  Backspace   Enter/Symbols   AltGr   
 
 - **Base**: QWERTY. Tap the second right thumb key for Enter, hold for Symbols (200 ms layer-tap, not a full Vial tap dance).
 - **Nav**: hold the left thumb key immediately left of Space. ASDF = left/down/up/right; H/J/K and U give another arrow cluster. Esc = Alt+F4, top row F1–F11, Å position F12, right inner thumbs Delete.
+- **Volume**: hold Nav and tap T for louder or G for quieter with the left hand; N (down) and M (up) also work. The inner left key beside B toggles mute.
+- **Left EC11 encoder**: volume on all three layers. The receiver uses 40 triggers per revolution (twice the stock 20). Upgrading from v1.0.0 requires the new left and dongle images from the same Actions build; the right image is unchanged.
 - **Symbols**: Danish punctuation and AltGr combinations including brackets and braces; arrows on ASDF and H/J/K/U. Esc unlocks Studio.
 
 ## Studio over USB
@@ -57,9 +59,11 @@ Use Linux with Git and rootless Podman (or Docker). Clone this repo and run `./b
 
 - [ZMK v0.3.0](https://github.com/zmkfirmware/zmk/releases/tag/v0.3.0), commit `edf5c0814fd3ea202e43aad2d68fd32e882a518c`, **not** rolling `main`. [Build script](firmware.sh) pins Zephyr and checks NVS, Bluetooth settings, Studio USB and two peripheral slots. The container is pinned by digest in [build.sh](build.sh).
 - [Dongle overlay](config/sofle58.overlay) uses the upstream Lily58 matrix transform and physical layout with an empty mock scanner. [Dongle settings](config/studio.conf) enable USB, split BLE central, flash-backed settings and Studio. [Left overlay](config/left-pair.overlay) overrides partitions for this particular controller.
-- Battery reporting and external power control are disabled on both halves; no OLED, encoder or RGB setup is included. Left USB logging is enabled for troubleshooting and may expose key events: keep logs private. Remove `-DSNIPPET=zmk-usb-logging` from the left build if not needed. Optional ZMK features are not all enabled or editable in Studio.
+- Battery reporting and external power control are disabled on both halves; no OLED or RGB setup is included. Left USB logging is enabled for troubleshooting and may expose key events: keep logs private. Remove `-DSNIPPET=zmk-usb-logging` from the left build if not needed. Optional ZMK features are not all enabled or editable in Studio.
 
 ## Troubleshooting
+
+**One or both halves silent after a dongle update?** Leave the dongle plugged in. Single-tap reset on each affected half and wait a few seconds. This restored both connections on the tested hardware without clearing bonds. Double-tapping enters the bootloader instead.
 
 **Both halves worked until the dongle rebooted:** check `zmk/build-dongle-mdk/zephyr/.config`. The failed setup had `CONFIG_SETTINGS_NONE=y`: bonds lived only in RAM. Reserving flash alone did not fix it. This build requires `CONFIG_FLASH`, `CONFIG_FLASH_MAP`, `CONFIG_NVS`, `CONFIG_SETTINGS_NVS` and `CONFIG_BT_SETTINGS`. Reverting the application cannot restore lost pairing keys. A single reset restarts the controller but does not erase bonds.
 

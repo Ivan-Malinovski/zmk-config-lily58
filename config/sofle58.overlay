@@ -32,6 +32,13 @@ RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(4,5) RC(4,6) RC(3,6) RC(3,7) 
         >;
     };
 
+    // Sensor index 0 lives on the left peripheral, not on the receiver.
+    remote_encoder: encoder-left { status = "disabled"; };
+    sensors: sensors {
+        compatible = "zmk,keymap-sensors";
+        sensors = <&remote_encoder>;
+        triggers-per-rotation = <40>;
+    };
     kscan0: kscan { compatible = "zmk,kscan-mock"; rows = <5>; columns = <16>; events = <>; };
     chosen { zephyr,code-partition = &app_part; };
 };
