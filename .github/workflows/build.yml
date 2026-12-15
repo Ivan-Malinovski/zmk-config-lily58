@@ -1,6 +1,16 @@
-name: Build ZMK firmware
+name: Build Lily58
 on: [push, pull_request, workflow_dispatch]
-
+permissions:
+  contents: read
 jobs:
-  build:
-    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: ENGINE=docker ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lily58-firmware
+          path: dist/
+          if-no-files-found: error
