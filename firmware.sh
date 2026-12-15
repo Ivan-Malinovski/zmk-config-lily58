@@ -15,6 +15,7 @@ if [ ! -f .west/ready ]; then
   touch .west/ready
 fi
 test "$(git -C zephyr rev-parse HEAD)" = "$zephyr"
+if git apply --check /work/config/battery.patch 2>/dev/null; then git apply /work/config/battery.patch; else git apply --reverse --check /work/config/battery.patch; fi
 mkdir -p /work/dist
 build() {
   local name=$1 board=$2
@@ -24,7 +25,7 @@ build() {
   for flag in SETTINGS_NVS BT_SETTINGS FLASH_MAP; do grep -qx "CONFIG_$flag=y" "$dir/.config"; done
   cp "$dir/zmk.uf2" "/work/dist/$name.uf2"
 }
-peripheral=(-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_EXT_POWER=n -DCONFIG_ZMK_BATTERY_REPORTING=n)
+peripheral=(-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n -DCONFIG_ZMK_EXT_POWER=n -DCONFIG_ZMK_BATTERY_REPORTING=y)
 build left-no-sd nice_nano_v2 -DEXTRA_DTC_OVERLAY_FILE=/work/config/left-pair.overlay \
   '-DCONFIG_BUILD_OUTPUT_UF2_FAMILY_ID="0x239a00b3"' -DSNIPPET=zmk-usb-logging \
   -DSHIELD=lily58_left -DCONFIG_EC11=y -DCONFIG_EC11_TRIGGER_GLOBAL_THREAD=y "${peripheral[@]}"

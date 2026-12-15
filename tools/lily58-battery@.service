@@ -1,0 +1,14 @@
+[Unit]
+Description=Read Lily58 battery report
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/lily58-read-battery.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=socket
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+RuntimeMaxSec=5

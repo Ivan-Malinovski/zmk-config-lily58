@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+import socket
+import sys
+try:
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(6)
+        s.connect('/run/lily58-battery.sock')
+        data = s.makefile('r').read()
+        if not data.startswith('Left '):
+            sys.exit(data.strip() or 'No battery report received.')
+        print(data, end='')
+except OSError as e:
+    sys.exit(f'Battery service unavailable: {e}')
